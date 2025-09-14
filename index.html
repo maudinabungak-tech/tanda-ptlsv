@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Game: Tanda PLTV & Definisi</title>
+  <style>
+    :root{
+      --bg:#0f172a;           /* slate-900 */
+      --panel:#111827cc;      /* gray-900/80 */
+      --card:#111827;         /* gray-900 */
+      --muted:#94a3b8;        /* slate-400 */
+      --text:#e5e7eb;         /* gray-200 */
+      --accent:#22d3ee;       /* cyan-400 */
+      --accent2:#a78bfa;      /* violet-400 */
+      --good:#22c55e;         /* green-500 */
+      --bad:#ef4444;          /* red-500 */
+      --warn:#f59e0b;         /* amber-500 */
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
+      color:var(--text);
+      background: radial-gradient(1200px 600px at 20% 0%, #1e293b 0%, var(--bg) 40%),
+                  radial-gradient(1000px 500px at 90% 10%, #0e7490 0%, transparent 50%),
+                  radial-gradient(1000px 600px at 10% 100%, #5b21b6 0%, transparent 50%),
+                  var(--bg);
+      min-height:100vh;
+    }
+    header{
+      padding:18px 16px 0 16px;
+      text-align:center;
+    }
+    h1{font-size:clamp(24px, 3vw, 36px); margin:0 0 8px; letter-spacing:.4px}
+    .subtitle{color:var(--muted); font-size:14px; margin-bottom:14px}
+    .wrap{max-width:1080px; margin:0 auto; padding:16px}
+    .panel{
+      background:linear-gradient(180deg, rgba(17,24,39,.8), rgba(17,24,39,.6));
+      border:1px solid rgba(148,163,184,.18);
+      border-radius:16px; padding:18px; box-shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+    .grid{display:grid; gap:14px}
+    @media(min-width:900px){
+      .grid-2{grid-template-columns:1.2fr .8fr}
+    }
+    .def{
+      display:grid; gap:8px; font-size:15px; line-height:1.6;
+    }
+    .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:6px}
+    .chip{
+      padding:6px 10px; border-radius:999px; border:1px solid rgba(148,163,184,.25);
+      background:#0b1220cc; font-size:14px
+    }
+    .row{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+    .btn{
+      appearance:none; border:none; cursor:pointer; border-radius:12px; padding:10px 14px;
+      background:linear-gradient(135deg, var(--accent2), var(--accent)); color:#001018; font-weight:700;
+      box-shadow:0 6px 16px rgba(34,211,238,.25); transition:transform .08s ease;
+    }
+    .btn:active{transform:translateY(1px)}
+    .btn.ghost{background:transparent; color:var(--text); border:1px solid rgba(148,163,184,.3)}
+
+    /* Cards */
+    .cards{display:grid; grid-template-columns:repeat(auto-fit, minmax(190px,1fr)); gap:12px}
+    .card{
+      background:linear-gradient(180deg, rgba(15,23,42,.9), rgba(15,23,42,.7));
+      border:1px solid rgba(148,163,184,.15); padding:14px; border-radius:14px; min-height:120px;
+      display:flex; flex-direction:column; justify-content:space-between; position:relative; overflow:hidden
+    }
+    .card h3{margin:0 0 8px; font-size:18px}
+    .card p{margin:0; color:var(--muted); font-size:14px}
+    .big-sign{font-size:42px; line-height:1; font-weight:800; letter-spacing:.5px}
+    .flip{cursor:pointer; perspective:1000px}
+    .flip-inner{position:relative; width:100%; height:100%; transition:transform .5s; transform-style:preserve-3d}
+    .flip.flipped .flip-inner{transform:rotateY(180deg)}
+    .flip-face{position:absolute; inset:0; padding:14px; border-radius:14px; backface-visibility:hidden}
+    .flip-back{transform:rotateY(180deg); background:linear-gradient(180deg,#0b1324,#0e1729)}
+
+    /* Drag & Drop */
+    .dnd{display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:12px}
+    .bucket{min-height:120px; border:2px dashed rgba(148,163,184,.35); border-radius:12px; padding:10px; position:relative}
+    .bucket h4{margin:0 0 6px; font-size:15px; color:var(--muted)}
+    .token{background:#0b1220; border:1px solid rgba(148,163,184,.25); padding:8px 10px; border-radius:10px; margin:6px 0; cursor:grab}
+    .token.dragging{opacity:.6}
+    .score{font-weight:700}
+
+    /* Quiz */
+    .quiz{display:grid; gap:10px}
+    .quiz .q{background:#0b1220; border:1px solid rgba(148,163,184,.25); border-radius:12px; padding:12px}
+    .opt{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px}
+    .opt button{background:#0d1426; color:var(--text); border:1px solid rgba(148,163,184,.25); padding:8px 10px; border-radius:10px; cursor:pointer}
+    .opt button.correct{background:rgba(34,197,94,.15); border-color:var(--good)}
+    .opt button.wrong{background:rgba(239,68,68,.12); border-color:var(--bad)}
+
+    .footer{margin-top:14px; font-size:12px; color:var(--muted); text-align:center}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Game: Kenal Tanda PLTV & Definisi</h1>
+    <div class="subtitle">Belajar <strong><, ≤, >, ≥</strong> & apa itu Pertidaksamaan Linear Satu Variabel — sambil bermain ✨</div>
+  </header>
+
+  <main class="wrap grid grid-2">
+    <!-- Left: Info & Cards -->
+    <section class="panel">
+      <h2 style="margin:0 0 10px">Definisi Singkat</h2>
+      <div class="def">
+        <div>**Pertidaksamaan Linear Satu Variabel (PLTV)** adalah kalimat matematika yang memuat satu variabel berpangkat 1 dan menggunakan salah satu tanda: <strong><</strong>, <strong>≤</strong>, <strong>></strong>, atau <strong>≥</strong>. Bentuk umum: <code>ax + b □ c</code> atau <code>px + q □ rx + s</code>, dengan □ ∈ {<, ≤, >, ≥}.</div>
+        <div class="chips">
+          <span class="chip">“paling banyak / tidak lebih dari” → ≤</span>
+          <span class="chip">“paling sedikit / tidak kurang dari” → ≥</span>
+          <span class="chip">“kurang dari” → &lt;</span>
+          <span class="chip">“lebih dari” → &gt;</span>
+        </div>
+      </div>
+
+      <hr style="border:0; height:1px; background:rgba(148,163,184,.22); margin:14px 0" />
+
+      <h2 style="margin:0 0 10px">Kartu Tanda (klik untuk membalik)</h2>
+      <div class="cards">
+        <div class="card flip" data-flip>
+          <div class="flip-inner">
+            <div class="flip-face" aria-label="kurang dari"><div class="big-sign">&lt;</div><p>Kurang dari</p></div>
+            <div class="flip-face flip-back"><h3>Baca:</h3><p>nilai di kiri <em>lebih kecil</em> dari yang kanan.</p><p>Contoh: x &lt; 5</p></div>
+          </div>
+        </div>
+        <div class="card flip" data-flip>
+          <div class="flip-inner">
+            <div class="flip-face" aria-label="kurang dari sama dengan"><div class="big-sign">≤</div><p>Kurang dari / sama dengan</p></div>
+            <div class="flip-face flip-back"><h3>Baca:</h3><p>kiri ≤ kanan (boleh sama).</p><p>Contoh: u ≤ 12</p></div>
+          </div>
+        </div>
+        <div class="card flip" data-flip>
+          <div class="flip-inner">
+            <div class="flip-face" aria-label="lebih dari"><div class="big-sign">&gt;</div><p>Lebih dari</p></div>
+            <div class="flip-face flip-back"><h3>Baca:</h3><p>nilai di kiri <em>lebih besar</em> dari yang kanan.</p><p>Contoh: x &gt; 3</p></div>
+          </div>
+        </div>
+        <div class="card flip" data-flip>
+          <div class="flip-inner">
+            <div class="flip-face" aria-label="lebih dari sama dengan"><div class="big-sign">≥</div><p>Lebih dari / sama dengan</p></div>
+            <div class="flip-face flip-back"><h3>Baca:</h3><p>kiri ≥ kanan (boleh sama).</p><p>Contoh: y ≥ 0</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right: Score + Controls -->
+    <aside class="panel" id="scorePanel" aria-live="polite">
+      <h2 style="margin:0 0 8px">Skor & Kontrol</h2>
+      <div class="row"><div>Skor: <span class="score" id="score">0</span></div>
+        <button class="btn" id="btnReset" title="Ulangi semua">↻ Reset</button>
+      </div>
+      <p style="color:var(--muted); margin-top:8px">Tarik kartu kata ke ember tanda yang tepat. Benar +10, salah −3.</p>
+
+      <div class="dnd" style="margin-top:10px">
+        <div class="bucket" data-bucket="<">
+          <h4>Kelompok “<”</h4>
+          <div class="drop"></div>
+        </div>
+        <div class="bucket" data-bucket="≤">
+          <h4>Kelompok “≤”</h4>
+          <div class="drop"></div>
+        </div>
+        <div class="bucket" data-bucket=">">
+          <h4>Kelompok “>”</h4>
+          <div class="drop"></div>
+        </div>
+        <div class="bucket" data-bucket="≥">
+          <h4>Kelompok “≥”</h4>
+          <div class="drop"></div>
+        </div>
+      </div>
+
+      <div id="tokens" style="margin-top:10px"></div>
+    </aside>
+  </main>
+
+  <section class="wrap panel" style="margin-top:14px">
+    <div class="row" style="justify-content:space-between; align-items:center">
+      <h2 style="margin:0">Kuis Cepat (5 soal acak)</h2>
+      <button class="btn ghost" id="btnKuis">Mulai / Ulangi</button>
+    </div>
+    <div id="quiz" class="quiz" aria-live="polite"></div>
+  </section>
+
+  <section class="wrap footer">© Kelas 8 – PLTV • Mode offline (1 berkas HTML) • Gunakan di proyektor atau HP</section>
+
+  <script>
+    // --- Flip Cards ---
+    document.querySelectorAll('[data-flip]').forEach(card=>{
+      card.addEventListener('click',()=>card.classList.toggle('flipped'))
+      card.setAttribute('tabindex','0');
+      card.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); card.classList.toggle('flipped'); } })
+    })
+
+    // --- Drag & Drop Match ---
+    const poolEl = document.getElementById('tokens');
+    const scoreEl = document.getElementById('score');
+    let score = 0;
+
+    const phrases = [
+      {text:'paling banyak / tidak lebih dari', sign:'≤'},
+      {text:'paling sedikit / tidak kurang dari', sign:'≥'},
+      {text:'kurang dari', sign:'<'},
+      {text:'lebih dari', sign:'>'},
+      {text:'usia minimal 12 tahun', sign:'≥'},
+      {text:'berat barang tidak melebihi 20 kg', sign:'≤'},
+      {text:'suhu di bawah 0°C', sign:'<'},
+      {text:'kecepatan di atas 60 km/jam', sign:'>'}
+    ];
+
+    function shuffle(arr){ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]] } return arr }
+
+    function renderTokens(){
+      poolEl.innerHTML = '';
+      shuffle([...phrases]).forEach((p,i)=>{
+        const t=document.createElement('div');
+        t.className='token'; t.draggable=true; t.textContent=p.text; t.dataset.sign=p.sign; t.id='tok'+i;
+        t.addEventListener('dragstart',()=>{ t.classList.add('dragging'); })
+        t.addEventListener('dragend',()=>{ t.classList.remove('dragging'); })
+        // Accessible click assign: cycle through buckets
+        t.addEventListener('click',()=>{
+          const order=['<','≤','>','≥'];
+          const idx=(order.indexOf(t.dataset.assigned||'<')+1)%4; t.dataset.assigned=order[idx];
+          t.style.outline='2px dashed rgba(148,163,184,.5)';
+          t.title='Assigned: '+order[idx];
+        });
+        poolEl.appendChild(t);
+      })
+    }
+
+    function updateScore(delta){ score=Math.max(0, score+delta); scoreEl.textContent=score }
+
+    document.querySelectorAll('.bucket').forEach(b=>{
+      b.addEventListener('dragover',e=>{ e.preventDefault(); b.style.background='rgba(34,211,238,.07)' })
+      b.addEventListener('dragleave',()=>{ b.style.background='transparent' })
+      b.addEventListener('drop',e=>{
+        e.preventDefault(); b.style.background='transparent';
+        const t=document.querySelector('.token.dragging');
+        if(!t) return;
+        const want=b.dataset.bucket; const got=t.dataset.sign;
+        if(want===got){ b.querySelector('.drop').appendChild(t); updateScore(10); t.draggable=false; t.style.opacity=.9 }
+        else{ t.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:200}) ; updateScore(-3) }
+      })
+    })
+
+    document.getElementById('btnReset').addEventListener('click',()=>{ score=0; scoreEl.textContent='0'; document.querySelectorAll('.bucket .drop').forEach(d=>d.innerHTML=''); renderTokens(); })
+
+    renderTokens();
+
+    // --- Quiz ---
+    const quizEl=document.getElementById('quiz');
+    const btnKuis=document.getElementById('btnKuis');
+
+    const bank=[
+      {q:'Pilih tanda yang tepat: "Usia minimal 12 tahun"', opts:['<','≤','>','≥'], a:'≥'},
+      {q:'Pilih tanda yang tepat: "Anggaran paling banyak Rp200.000"', opts:['<','≤','>','≥'], a:'≤'},
+      {q:'Saat kita mengalikan pertidaksamaan dengan −2, apa yang terjadi pada tanda?', opts:['Tetap','Berubah arah'], a:'Berubah arah'},
+      {q:'Baca yang benar untuk y ≥ 0', opts:['y lebih kecil dari 0','y di atas atau sama dengan 0','y kurang dari atau sama dengan 0','y sama dengan 0 saja'], a:'y di atas atau sama dengan 0'},
+      {q:'Bentuk umum PLTV menggunakan □ di antara ekspresi bermakna…', opts:['= saja','<, ≤, >, ≥','hanya < dan >','hanya ≤ dan ≥'], a:'<, ≤, >, ≥'},
+      {q:'“Suhu kurang dari 0°C” → tanda?', opts:['≤','≥','<','>'], a:'<'},
+      {q:'“Berat tidak melebihi 20 kg” → tanda?', opts:['<','≤','>','≥'], a:'≤'}
+    ];
+
+    function sample(arr,n){ const a=[...arr]; shuffle(a); return a.slice(0,n) }
+
+    function renderQuiz(){
+      quizEl.innerHTML='';
+      const qs=sample(bank,5);
+      qs.forEach((item,idx)=>{
+        const q=document.createElement('div'); q.className='q';
+        q.innerHTML=`<div><strong>Soal ${idx+1}.</strong> ${item.q}</div>`;
+        const opt=document.createElement('div'); opt.className='opt';
+        const opts=[...item.opts]; shuffle(opts);
+        opts.forEach(o=>{
+          const b=document.createElement('button'); b.textContent=o;
+          b.addEventListener('click',()=>{
+            if(b.dataset.locked) return; // one shot per option
+            if(o===item.a){ b.classList.add('correct'); updateScore(10) }
+            else{ b.classList.add('wrong'); updateScore(-3) }
+            // lock siblings
+            opt.querySelectorAll('button').forEach(x=>x.dataset.locked=true)
+          })
+          opt.appendChild(b);
+        })
+        q.appendChild(opt); quizEl.appendChild(q);
+      })
+    }
+
+    btnKuis.addEventListener('click',()=>{ renderQuiz() })
+    renderQuiz();
+  </script>
+</body>
+</html>
